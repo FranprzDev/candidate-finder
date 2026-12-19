@@ -15,8 +15,9 @@ A red flag is only counted when the full name matches; same-name hits that do no
 mention the person's company are reported as "possible namesake", not as a flag.
 
 Backends:
-  --search-backend cli | ddg | custom      (cli = local `tools` CLI, ddg = DuckDuckGo HTML)
-  --fetch-backend  cli | urllib
+  --search-backend ddg | cli | custom      (default ddg = DuckDuckGo HTML, no setup needed;
+                                            cli = the local `tools` CLI, this environment only)
+  --fetch-backend  urllib | cli            (default urllib)
   --search-cmd 'provider-command {q}'      custom backend, must print JSON [{title,url,snippet}]
 """
 
@@ -27,6 +28,7 @@ import html
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -109,6 +111,11 @@ class Search:
         return self._ddg(query, site)
 
     def _cli(self, query, limit, site):
+        if shutil.which('tools') is None:
+            raise RuntimeError(
+                'the "cli" search backend needs the local `tools` CLI, which is not installed '
+                'here. Drop --search-backend cli to use the default DuckDuckGo backend, or pass '
+                '--search-backend custom with your own --search-cmd.')
         cmd = ['tools', 'web_search', '--query', query, '--limit', str(limit), '--json']
         if site:
             cmd += ['--include-domain', site]
@@ -161,6 +168,10 @@ class Fetcher:
 
     def __call__(self, url, limit=8000):
         if self.backend == 'cli':
+            if shutil.which('tools') is None:
+                raise RuntimeError(
+                    'the "cli" fetch backend needs the local `tools` CLI, which is not installed '
+                    'here. Drop --fetch-backend cli to fetch pages over plain HTTP.')
             out = subprocess.run(['tools', 'web_fetch', '--url', url, '--json'],
                                  capture_output=True, text=True, timeout=180)
             if out.returncode != 0:

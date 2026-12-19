@@ -31,6 +31,8 @@ $ python3 candidate_finder.py --profile "power transmission expert: HVDC, power 
 python3 candidate_finder.py --profile "your profile in plain text" --candidates 10 --csv out.csv
 ```
 
+On a clean machine that is all you need: `python3 candidate_finder.py --query "power transformer engineers in Italy"` runs as is, with no extra flags and nothing to install. The default backends are DuckDuckGo over plain HTTP; the `cli` backends are for the environment this was written in and tell you so if the local `tools` CLI is missing.
+
 Useful flags:
 
 | flag | what it does |
