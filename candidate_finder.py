@@ -620,8 +620,12 @@ def main():
     profile = ' '.join(a.profile)
     for p in a.profile_file:
         profile += ' ' + open(p, encoding='utf-8').read()
+    if not profile.strip() and a.query:
+        # A plain --query is enough to start: it describes the search just as
+        # well as --profile does, and it keeps the first run flag-free.
+        profile = ' '.join(a.query)
     if not profile.strip():
-        ap.error('give --profile or --profile-file')
+        ap.error('give --profile, --profile-file or --query')
 
     search = Search(a.search_backend, a.search_cmd, a.pause)
     fetch = Fetcher(a.fetch_backend)
